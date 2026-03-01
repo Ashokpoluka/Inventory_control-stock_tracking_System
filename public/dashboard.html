@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InvenTrack - Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="dashboard-body">
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar glass-panel">
+            <div class="sidebar-header">
+                <h2>📦 InvenTrack</h2>
+            </div>
+
+            <ul class="nav-links">
+                <li class="active"><a href="#dashboard" onclick="showSection('dashboard')">Dashboard</a></li>
+                <li><a href="#products" onclick="showSection('products')">Products</a></li>
+                <li><a href="#categories" onclick="showSection('categories')">Categories</a></li>
+                <li><a href="#suppliers" onclick="showSection('suppliers')">Suppliers</a></li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <p>Logged in as:</p>
+                <p id="currentUser" style="font-weight: 600;">Loading...</p>
+                <button id="logoutBtn" class="btn btn-outline" style="margin-top: 10px; width: 100%;">Logout</button>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+
+            <!-- Dashboard Section -->
+            <section id="dashboard-section" class="content-section active">
+                <header class="page-header">
+                    <h1>Dashboard</h1>
+                </header>
+
+                <!-- Key Metrics Cards -->
+                <div class="metrics-grid">
+                    <div class="metric-card glass-card">
+                        <h3>Total Products</h3>
+                        <p id="totalProducts" class="metric-value">0</p>
+                    </div>
+
+                    <div class="metric-card glass-card">
+                        <h3>Inventory Value</h3>
+                        <p id="inventoryValue" class="metric-value">₹0</p>
+                    </div>
+
+                    <div class="metric-card glass-card">
+                        <h3>Low Stock</h3>
+                        <p id="lowStockCount" class="metric-value" style="color: #f44336;">0</p>
+                    </div>
+
+                    <div class="metric-card glass-card">
+                        <h3>Categories</h3>
+                        <p id="totalCategories" class="metric-value">0</p>
+                    </div>
+                </div>
+
+                <div class="dashboard-widgets">
+                    <!-- Low Stock Alerts -->
+                    <div class="widget glass-card">
+                        <h2>Low Stock Alerts</h2>
+                        <div id="lowStockList" class="alert-list">
+                            <p>Loading alerts...</p>
+                        </div>
+                    </div>
+
+                    <!-- Recent Movements -->
+                    <div class="widget glass-card">
+                        <h2>Recent Movements</h2>
+                        <div id="movementTimeline" class="timeline">
+                            <p>Loading timeline...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Products Section -->
+            <section id="products-section" class="content-section" style="display: none;">
+                <header class="page-header">
+                    <h1>Products Management</h1>
+                    <button class="btn btn-primary admin-only" onclick="showModal('addProductModal')">+ Add
+                        Product</button>
+                </header>
+
+                <div class="table-container glass-card">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>SKU</th>
+                                <th>Name</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Reorder At</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTableBody">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Categories Section (Placeholder) -->
+            <section id="categories-section" class="content-section" style="display: none;">
+                <header class="page-header">
+                    <h1>Categories</h1>
+                </header>
+                <div class="glass-card" style="padding: 20px;">
+                    <p>Category management UI goes here (list, add, edit, delete).</p>
+                </div>
+            </section>
+
+            <!-- Suppliers Section (Placeholder) -->
+            <section id="suppliers-section" class="content-section" style="display: none;">
+                <header class="page-header">
+                    <h1>Suppliers</h1>
+                </header>
+                <div class="glass-card" style="padding: 20px;">
+                    <p>Supplier management UI goes here (list, add, edit, delete).</p>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Add Product Modal -->
+    <div id="addProductModal" class="modal">
+        <div class="modal-content glass-card">
+            <span class="close" onclick="hideModal('addProductModal')">&times;</span>
+            <h2>Add New Product</h2>
+            <form id="addProductForm">
+                <div class="form-group">
+                    <label>Product Name</label>
+                    <input type="text" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label>SKU</label>
+                    <input type="text" name="sku" required>
+                </div>
+                <!-- Simplified for demo: ideally these would be populated from DB -->
+                <div class="form-group">
+                    <label>Category ID</label>
+                    <input type="number" name="category_id">
+                </div>
+                <div class="form-group">
+                    <label>Supplier ID</label>
+                    <input type="number" name="supplier_id">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Cost Price</label>
+                        <input type="number" step="0.01" name="cost_price" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Selling Price</label>
+                        <input type="number" step="0.01" name="selling_price" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Initial Stock</label>
+                        <input type="number" name="current_stock" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Reorder Level</label>
+                        <input type="number" name="reorder_level" value="10">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Product</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Stock In/Out Modal -->
+    <div id="stockMovementModal" class="modal">
+        <div class="modal-content glass-card">
+            <span class="close" onclick="hideModal('stockMovementModal')">&times;</span>
+            <h2>Manage Stock: <span id="stockProductName"></span></h2>
+            <form id="stockMovementForm">
+                <input type="hidden" id="stockProductId">
+
+                <div class="form-group">
+                    <label>Movement Type</label>
+                    <select id="stockMovementType" required>
+                        <option value="IN">Stock IN (Receive)</option>
+                        <option value="OUT">Stock OUT (Sale/Dispatch)</option>
+                        <option value="ADJUSTMENT">Adjustment</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Quantity</label>
+                    <input type="number" id="stockQuantity" min="1" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Reference Note</label>
+                    <input type="text" id="stockNote" placeholder="e.g. Invoice #1234">
+                </div>
+
+                <button type="submit" class="btn btn-primary">Submit Movement</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/products.js"></script>
+    <script>
+        // Simple client-side routing logic for the sidebar
+        function showSection(sectionId) {
+            // Hide all
+            document.querySelectorAll('.content-section').forEach(sec => {
+                sec.style.display = 'none';
+            });
+            // Show target
+            const target = document.getElementById(sectionId + '-section');
+            if (target) {
+                target.style.display = 'block';
+                // Trigger refresh logic if needed
+                if (sectionId === 'dashboard' && typeof loadDashboardStats === 'function') loadDashboardStats();
+                if (sectionId === 'products' && typeof loadProducts === 'function') loadProducts();
+            }
+
+            // Update active nav
+            document.querySelectorAll('.sidebar .nav-links li').forEach(li => {
+                li.classList.remove('active');
+            });
+            event.currentTarget.parentElement.classList.add('active');
+        }
+    </script>
+</body>
+
+</html>
